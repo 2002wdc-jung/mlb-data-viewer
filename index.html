@@ -130,23 +130,34 @@ label.lab{font-size:11.5px;color:var(--dim2);display:block;margin-bottom:4px}
 .seg{display:inline-flex;background:var(--card2);border:1px solid var(--line2);border-radius:11px;padding:3px;gap:2px;flex-wrap:wrap}
 .seg a{padding:6px 11px;border-radius:8px;font-size:12.5px;color:var(--dim);white-space:nowrap}
 .seg a.on{background:linear-gradient(180deg,#2b7ede,#1b62c2);color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.18) inset}
-/* 리그 리더: 가로 지표 칩 바 (타격 1줄 · 투구 1줄) */
-.cat-line{display:flex;align-items:center;gap:8px;min-width:0}
-.cat-line+.cat-line{margin-top:2px}
-.cat-lab{flex:0 0 auto;width:22px;font-size:10.5px;font-weight:800;color:var(--dim2);letter-spacing:-.2px}
-.cat-lab.on{color:var(--acc)}
-.cat-strip{display:flex;gap:7px;overflow-x:auto;padding:3px 1px 5px;scrollbar-width:none;-webkit-overflow-scrolling:touch;min-width:0;flex:1 1 auto}
-.cat-strip::-webkit-scrollbar{display:none}
-.cat-pill{
-  flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:999px;
-  border:1px solid var(--line2);background:#fff;color:#334155;font-size:12.5px;font-weight:700;
-  white-space:nowrap;line-height:1.1;cursor:pointer;
+/* 리그 리더: 가로 지표 테이블 (열 제목 클릭 정렬, 왼쪽 #·선수 열 고정) */
+.lbar{gap:6px}
+select.sel.xs{padding:6px 5px;min-height:32px;font-size:12px;border-radius:9px}
+.lthead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:1px 2px 8px;font-size:11.5px;color:var(--dim2)}
+.lthead b{color:var(--acc);font-weight:800}
+.ltw{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;background:#fff}
+table.ltbl{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px}
+table.ltbl th{
+  padding:9px 7px;text-align:right;white-space:nowrap;font-size:11.5px;font-weight:700;color:#475569;
+  background:#f8fafc;border-bottom:2px solid var(--line);cursor:pointer;user-select:none;-webkit-user-select:none;
 }
-.cat-pill:hover{border-color:#94a3b8}
-.cat-pill:active{transform:scale(.98)}
-.cat-pill small{font-size:10px;font-weight:600;opacity:.62}
-.cat-pill.on{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 2px 6px rgba(18,104,211,.25)}
-.cat-pill.on small{opacity:.85}
+table.ltbl th i{font-style:normal;margin-left:2px;font-size:9px;vertical-align:1px}
+table.ltbl th.sort{color:var(--acc);background:#eff6ff;border-bottom-color:var(--acc)}
+table.ltbl td{padding:8px 7px;text-align:right;white-space:nowrap;border-bottom:1px solid #f1f5f9;color:#334155}
+table.ltbl tbody tr:last-child td{border-bottom:0}
+table.ltbl td.num{font-variant-numeric:tabular-nums}
+table.ltbl td.sort{font-weight:900;color:var(--acc);background:#f8fbff}
+table.ltbl th.lrk,table.ltbl td.lrk{position:sticky;left:0;z-index:1;width:28px;min-width:28px;max-width:28px;text-align:center;font-weight:800;color:#5b6b82}
+table.ltbl th.lpl,table.ltbl td.lpl{
+  position:sticky;left:28px;z-index:1;text-align:left;min-width:130px;color:var(--txt);
+  border-right:1px solid var(--line);box-shadow:2px 0 4px -2px rgba(15,23,42,.10);
+}
+table.ltbl th.lrk,table.ltbl th.lpl{background:#f8fafc;z-index:2;cursor:default;border-bottom:2px solid var(--line)}
+table.ltbl td.lrk,table.ltbl td.lpl{background:#fff}
+table.ltbl td.lrk.rk1{color:#b45309}
+table.ltbl td.lpl a{color:#14509f;font-weight:600}
+table.ltbl td.lpl a:hover{text-decoration:underline}
+.pl-tm{display:inline-block;font-size:10px;font-weight:800;background:#e2e8f0;color:#334155;padding:1px 5px;border-radius:5px;margin-left:5px;vertical-align:1px}
 
 /* ---------- tables ---------- */
 .tw{overflow:auto;max-height:78vh;border:1px solid var(--line);border-radius:12px;background:#fff;-webkit-overflow-scrolling:touch;scrollbar-color:#cbd5e1 transparent}
@@ -606,31 +617,23 @@ var PIT_ORDER = ['gamesPlayed','gamesStarted','gamesFinished','completeGames','s
   'walksPer9Inn','hitsPer9Inn','homeRunsPer9','strikeoutWalkRatio','pitchesPerInning','inheritedRunners',
   'inheritedRunnersScored'];
 
-/* 리더 카테고리 */
-var HIT_CATS = [
-  ['avg','타율','AVG','desc'], ['obp','출루율','OBP','desc'], ['slg','장타율','SLG','desc'], ['ops','OPS','OPS','desc'],
-  ['homeRuns','홈런','HR','desc'], ['rbi','타점','RBI','desc'], ['runs','득점','R','desc'], ['hits','안타','H','desc'],
-  ['doubles','2루타','2B','desc'], ['triples','3루타','3B','desc'], ['stolenBases','도루','SB','desc'],
-  ['baseOnBalls','볼넷','BB','desc'], ['strikeOuts','삼진','SO','desc'], ['plateAppearances','타석','PA','desc'],
-  ['totalBases','루타','TB','desc'], ['babip','BABIP','BABIP','desc'], ['hitByPitch','사구','HBP','desc'],
-  ['intentionalWalks','고의4구','IBB','desc'], ['groundIntoDoublePlay','병살타','GDP','desc'],
-  ['caughtStealing','도루실패','CS','desc']
+/* 리그 리더 가로 테이블 열: [지표 key, 열 제목, 정렬 방향, 긴 이름] */
+var HIT_LEADER_COLS = [
+  ['avg','타율','desc','타율(AVG)'], ['homeRuns','홈런','desc','홈런(HR)'], ['ops','OPS','desc','OPS'],
+  ['rbi','타점','desc','타점(RBI)'], ['hits','안타','desc','안타(H)'], ['stolenBases','도루','desc','도루(SB)'],
+  ['obp','출루율','desc','출루율(OBP)'], ['slg','장타율','desc','장타율(SLG)'], ['runs','득점','desc','득점(R)']
 ];
-var PIT_CATS = [
-  ['era','평균자책점','ERA','asc'], ['whip','WHIP','WHIP','asc'], ['wins','승','W','desc'], ['losses','패','L','desc'],
-  ['saves','세이브','SV','desc'], ['holds','홀드','HLD','desc'], ['strikeOuts','탈삼진','SO','desc'],
-  ['inningsPitched','이닝','IP','desc'], ['gamesPlayed','등판','G','desc'], ['gamesStarted','선발','GS','desc'],
-  ['completeGames','완투','CG','desc'], ['shutouts','완봉','SHO','desc'], ['blownSaves','블론세이브','BS','desc'],
-  ['baseOnBalls','볼넷','BB','desc'], ['homeRuns','피홈런','HR','desc'], ['strikeoutsPer9Inn','K/9','K/9','desc'],
-  ['walksPer9Inn','BB/9','BB/9','asc'], ['hitsPer9Inn','H/9','H/9','asc'], ['avg','피안타율','AVG','asc'],
-  ['strikeoutWalkRatio','K/BB','K/BB','desc']
+var PIT_LEADER_COLS = [
+  ['wins','승','desc','승리(W)'], ['losses','패','desc','패(L)'], ['era','ERA','asc','평균자책점(ERA)'],
+  ['whip','WHIP','asc','WHIP'], ['strikeOuts','탈삼진','desc','탈삼진(SO)'], ['inningsPitched','이닝','desc','이닝(IP)'],
+  ['saves','세이브','desc','세이브(SV)'], ['holds','홀드','desc','홀드(HLD)']
 ];
-var HIT_LEADER_COLS = [['gamesPlayed','G'],['atBats','AB'],['runs','R'],['hits','H'],['doubles','2B'],['triples','3B'],
-  ['homeRuns','HR'],['rbi','RBI'],['stolenBases','SB'],['baseOnBalls','BB'],['strikeOuts','SO'],
-  ['avg','AVG'],['obp','OBP'],['slg','SLG'],['ops','OPS']];
-var PIT_LEADER_COLS = [['gamesPlayed','G'],['gamesStarted','GS'],['wins','W'],['losses','L'],['saves','SV'],
-  ['holds','HLD'],['inningsPitched','IP'],['hits','H'],['runs','R'],['earnedRuns','ER'],['homeRuns','HR'],
-  ['baseOnBalls','BB'],['strikeOuts','SO'],['era','ERA'],['whip','WHIP'],['strikeoutsPer9Inn','K/9']];
+/* 부문별 기본 정렬 지표 */
+var LEADER_DEFAULT_CAT = { hitting: 'avg', pitching: 'wins' };
+/* 규정 이닝 충족 선수에 불펜이 거의 없어 '전체 선수'로 자동 전환할 지표 */
+var LEADER_NEEDS_ALL = { saves: 1, holds: 1 };
+/* 비율 지표: 전체 선수 기준에서는 표본이 아주 적은 선수도 섞인다 */
+var LEADER_RATIO = { avg: 1, obp: 1, slg: 1, ops: 1, era: 1, whip: 1 };
 
 var SPLIT_LABEL = {
   home: '홈', away: '원정', left: '좌완 상대', right: '우완 상대', lastTen: '최근 10경기',
@@ -805,23 +808,15 @@ function setActiveTab(root){
     } catch (e) {}
   }
 }
-/* 렌더 후 처리: 리그 리더에서 선택된 지표 칩이 가로 스크롤 안에 보이도록 중앙 정렬 */
+/* 렌더 후 처리: 리그 리더에서 열 제목으로 정렬할 때 표의 가로 스크롤 위치를 그대로 유지 */
+var LEADER_SCROLL = null;
 function afterRender(root){
-  if (root !== 'leaders') return;
-  var pill = document.querySelector('.cat-strip .cat-pill.on');
-  if (!pill) return;
-  var y = window.pageYOffset || 0;
-  try {
-    pill.scrollIntoView({inline: 'center', block: 'nearest'});
-  } catch (e) {
-    var strip = pill.parentNode;
-    if (strip && strip.scrollWidth > strip.clientWidth) {
-      var want = pill.offsetLeft - (strip.clientWidth - pill.offsetWidth) / 2;
-      strip.scrollLeft = want > 0 ? want : 0;
-    }
-  }
-  /* 가로 정렬만 필요하므로 세로 스크롤이 움직였으면 되돌린다 */
-  if (Math.abs((window.pageYOffset || 0) - y) > 1) { try { window.scrollTo(0, y); } catch (e2) {} }
+  if (root !== 'leaders' || !LEADER_SCROLL) return;
+  var keep = LEADER_SCROLL;
+  LEADER_SCROLL = null;
+  var sc = document.querySelector('.ltw');
+  if (sc) sc.scrollLeft = keep.left;
+  try { window.scrollTo(0, keep.y); } catch (e) {}
 }
 async function route(){
   var r = parseHash();
@@ -1580,108 +1575,116 @@ async function viewTeam(id, params){
 async function viewLeaders(params){
   var season = clampSeason(params.season || DEFAULT_SEASON);
   var group = params.group === 'pitching' ? 'pitching' : 'hitting';
-  var cats = group === 'hitting' ? HIT_CATS : PIT_CATS;
-  var cat = params.cat || cats[0][0];
-  var catDef = null;
-  cats.forEach(function(c){ if (c[0] === cat) catDef = c; });
-  if (!catDef) { cat = cats[0][0]; catDef = cats[0]; }
-  var league = params.league || '';
+  var league = (params.league === '103' || params.league === '104') ? params.league : '';
+  var cols = group === 'hitting' ? HIT_LEADER_COLS : PIT_LEADER_COLS;
   var pool = params.pool === 'all' ? 'all' : 'qualified';
-  var limit = 50;
 
-  var ap = { stats: 'season', group: group, season: season, sportId: 1, limit: limit, offset: 0, sortStat: cat, order: catDef[3] };
+  /* 정렬 지표: 이 표에 있는 열만 인정하고, 없으면 부문 기본 지표로 */
+  var catDef = null;
+  cols.forEach(function(c){ if (c[0] === params.cat) catDef = c; });
+  if (!catDef) {
+    cols.forEach(function(c){ if (c[0] === LEADER_DEFAULT_CAT[group]) catDef = c; });
+    if (!catDef) catDef = cols[0];
+  }
+  var cat = catDef[0];
+  var order = catDef[2];
+  /* 세이브·홀드: 규정 이닝 충족 선수는 거의 선발뿐이라 전체 선수로 자동 전환 */
+  var autoAll = !!(LEADER_NEEDS_ALL[cat] && pool === 'qualified');
+  if (autoAll) pool = 'all';
+
+  /* 한 번의 호출로 상위 50명의 시즌 성적 전체(모든 열)를 가져온다 */
+  var ap = {
+    stats: 'season', group: group, season: season, sportId: 1, limit: 50,
+    sortStat: cat, order: order,
+    playerPool: pool === 'all' ? 'ALL' : 'QUALIFIED'
+  };
   if (league) ap.leagueId = league;
-  if (pool === 'qualified') ap.playerPool = 'Qualified';
 
   var j = await api('/stats', ap);
   var st = j.stats && j.stats[0] ? j.stats[0] : null;
   var splits = (st && st.splits) || [];
   var total = st && st.totalSplits ? st.totalSplits : splits.length;
   var teamMap = await safe(getTeams(season), null);
+  var poolLabel = group === 'hitting' ? '규정 타석' : '규정 이닝';
 
   var head = '<h1 class="page">리그 리더</h1>' +
-    '<p class="psub">' + season + ' 시즌 정규시즌 주요 지표 순위. 아래 지표 칩을 좌우로 넘기며 터치하면 타격·투구 기록을 바로 바꿔 볼 수 있습니다.</p>';
+    '<p class="psub">' + season + ' 시즌 주요 지표 순위. 표 위 지표 제목(승·ERA·WHIP·타율·홈런 등)을 누르면 그 지표 1위부터 바로 정렬됩니다.</p>';
 
-  /* 지표 칩 → 같은 시즌·리그·대상 조건을 유지한 링크 */
-  function catHref(grp, cid){
-    return '#/leaders?season=' + season + '&group=' + grp + '&cat=' + cid +
-      '&league=' + encodeURIComponent(league) + '&pool=' + pool;
-  }
-  function catStrip(grp, list){
-    var pills = list.map(function(c){
-      var on = group === grp && c[0] === cat;
-      return '<a class="cat-pill' + (on ? ' on' : '') + '" href="' + catHref(grp, c[0]) + '"' +
-        (on ? ' aria-current="page"' : '') + '><span>' + esc(c[1]) + '</span>' +
-        (c[2] && c[2] !== c[1] ? '<small>' + esc(c[2]) + '</small>' : '') + '</a>';
-    }).join('');
-    return '<div class="cat-line"><span class="cat-lab' + (group === grp ? ' on' : '') + '">' +
-      (grp === 'hitting' ? '타격' : '투구') + '</span>' +
-      '<div class="cat-strip" data-strip="' + grp + '">' + pills + '</div></div>';
+  function segHref(grp){
+    var c = LEADER_DEFAULT_CAT[grp];
+    var p = LEADER_NEEDS_ALL[c] ? 'all' : pool;
+    return '#/leaders?season=' + season + '&group=' + grp + '&cat=' + c +
+      '&league=' + encodeURIComponent(league) + '&pool=' + p;
   }
 
-  var controls = '<div class="card tight"><div class="row" style="margin-bottom:6px">' +
-    '<div class="field"><label class="lab">시즌</label><select class="sel" data-change="season">' +
-    SEASONS.map(function(s){ return '<option value="' + s + '"' + (s === season ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div>' +
-    '<div class="field"><label class="lab">리그</label><select class="sel" data-change="league">' +
+  var controls = '<div class="card tight"><div class="row lbar">' +
+    '<div class="seg"><a href="' + segHref('hitting') + '"' + (group === 'hitting' ? ' class="on"' : '') + '>타격</a>' +
+    '<a href="' + segHref('pitching') + '"' + (group === 'pitching' ? ' class="on"' : '') + '>투구</a></div>' +
+    '<span class="spacer"></span>' +
+    '<select class="sel xs" data-change="season" aria-label="시즌">' +
+    SEASONS.map(function(s){ return '<option value="' + s + '"' + (s === season ? ' selected' : '') + '>' + s + '</option>'; }).join('') +
+    '</select>' +
+    '<select class="sel xs" data-change="league" aria-label="리그">' +
     '<option value=""' + (league === '' ? ' selected' : '') + '>MLB 전체</option>' +
-    '<option value="103"' + (league === '103' ? ' selected' : '') + '>아메리칸 리그 (AL)</option>' +
-    '<option value="104"' + (league === '104' ? ' selected' : '') + '>내셔널 리그 (NL)</option></select></div>' +
-    '<div class="field"><label class="lab">대상</label><select class="sel" data-change="pool">' +
-    '<option value="qualified"' + (pool === 'qualified' ? ' selected' : '') + '>' + (group === 'hitting' ? '규정 타석' : '규정 이닝') + ' 충족</option>' +
-    '<option value="all"' + (pool === 'all' ? ' selected' : '') + '>전체 선수</option></select></div>' +
-    '</div>' +
-    catStrip('hitting', HIT_CATS) + catStrip('pitching', PIT_CATS) +
-    '</div>';
+    '<option value="103"' + (league === '103' ? ' selected' : '') + '>AL</option>' +
+    '<option value="104"' + (league === '104' ? ' selected' : '') + '>NL</option></select>' +
+    '<select class="sel xs" data-change="pool" aria-label="대상">' +
+    '<option value="qualified"' + (pool === 'qualified' ? ' selected' : '') + '>' + poolLabel + '</option>' +
+    '<option value="all"' + (pool === 'all' ? ' selected' : '') + '>전체 선수</option></select>' +
+    '</div></div>';
 
   if (!splits.length) {
     return head + controls + emptyBox('📉', '해당 조건의 기록이 없습니다',
-      '시즌·리그·지표 조합에 데이터가 없습니다. 시즌을 바꾸거나 "전체 선수"로 바꿔 보세요.', '');
+      '시즌·리그 조건에 데이터가 없습니다. 시즌을 바꾸거나 “전체 선수”로 바꿔 보세요.', '');
   }
 
-  var podium = '<div class="grid g3" style="margin-bottom:12px">';
-  splits.slice(0, 3).forEach(function(s, i){
-    var tId = s.team && s.team.id;
-    var medal = ['🥇', '🥈', '🥉'][i] || (i + 1);
-    podium += '<div class="card" style="margin:0;padding:12px">' +
-      '<div class="row between"><span class="dim2" style="font-size:12px">' + medal + ' ' + (i + 1) + '위</span>' +
-      (tId ? '<a href="#/team/' + tId + '" class="abbr">' + esc(abbrOf(teamMap, tId) || '') + '</a>' : '') + '</div>' +
-      '<div style="margin-top:6px;font-weight:700;font-size:14.5px">' + playerLink(s.player.id, s.player.fullName) + '</div>' +
-      '<div class="dim2" style="font-size:11.5px">' + esc((s.team && s.team.name) || '') + '</div>' +
-      '<div style="margin-top:6px;font-size:24px;font-weight:800;color:var(--acc2)">' + esc(S(s.stat[cat])) +
-      ' <span style="font-size:12px;color:var(--dim2);font-weight:600">' + esc(catDef[2]) + '</span></div></div>';
-  });
-  podium += '</div>';
-
-  var cols = group === 'hitting' ? HIT_LEADER_COLS : PIT_LEADER_COLS;
-  var thead = '<tr><th class="c">순위</th><th class="l">선수</th><th class="l hide-sm">소속팀</th>' +
-    '<th>' + esc(catDef[1]) + (catDef[2] !== catDef[1] ? '<span class="ab">' + esc(catDef[2]) + '</span>' : '') + '</th>';
+  /* 열 제목: 클릭하면 그 지표 기준 1위부터 정렬 (data-act="sort") */
+  var thead = '';
   cols.forEach(function(c){
-    if (c[0] === cat) return;
-    thead += '<th class="hide-sm">' + esc(c[1]) + '</th>';
+    var on = c[0] === cat;
+    thead += '<th data-act="sort" data-cat="' + c[0] + '"' + (LEADER_NEEDS_ALL[c[0]] ? ' data-pool="all"' : '') +
+      ' class="sortable' + (on ? ' sort' : '') + '"' +
+      (on ? ' aria-sort="' + (c[2] === 'asc' ? 'ascending' : 'descending') + '"' : '') +
+      ' title="' + esc(c[3]) + ' 기준으로 정렬">' + esc(c[1]) +
+      (on ? '<i>' + (c[2] === 'asc' ? '▲' : '▼') + '</i>' : '') + '</th>';
   });
-  thead += '</tr>';
 
   var rows = splits.map(function(s, i){
+    var rank = s.rank || (i + 1);
     var tId = s.team && s.team.id;
-    var row = '<tr><td class="c">' + (s.rank || (i + 1)) + '</td>' +
-      '<td class="l">' + playerLink(s.player.id, s.player.fullName) +
-      (s.position ? ' <span class="dim2" style="font-size:11px">' + esc(s.position.abbreviation) + '</span>' : '') + '</td>' +
-      '<td class="l hide-sm">' + (tId ? teamLink(teamMap, tId, s.team.name) : '—') + '</td>' +
-      '<td class="hl">' + esc(S(s.stat[cat])) + '</td>';
+    var ab = tId ? abbrOf(teamMap, tId) : '';
+    var row = '<tr><td class="lrk' + (rank === 1 ? ' rk1' : '') + '">' + rank + '</td>' +
+      '<td class="lpl"><a href="#/player/' + s.player.id + '?season=' + season + '">' + esc(s.player.fullName) + '</a>' +
+      (ab ? '<span class="pl-tm">' + esc(ab) + '</span>' : '') + '</td>';
     cols.forEach(function(c){
-      if (c[0] === cat) return;
-      row += '<td class="hide-sm">' + esc(S(s.stat[c[0]])) + '</td>';
+      row += '<td class="num' + (c[0] === cat ? ' sort' : '') + '">' + esc(S(s.stat[c[0]])) + '</td>';
     });
     return row + '</tr>';
   }).join('');
 
-  return head + controls + podium +
-    '<div class="card"><h2>' + esc(catDef[1]) + ' <span class="hint">' +
-    (catDef[2] !== catDef[1] ? esc(catDef[2]) + ' · ' : '') +
-    (league === '103' ? 'AL' : league === '104' ? 'NL' : 'MLB 전체') + ' · ' +
-    (pool === 'qualified' ? (group === 'hitting' ? '규정 타석' : '규정 이닝') + ' 충족' : '전체') + ' · ' + total + '명 중 상위 ' + splits.length + '명</span></h2>' +
-    '<div class="tw"><table class="tbl"><thead>' + thead + '</thead><tbody>' + rows + '</tbody></table></div>' +
-    '<p class="note">* 순위는 MLB 공식 기록 기준입니다. ' + (catDef[3] === 'asc' ? '이 지표는 낮을수록 좋은 기록이라 오름차순으로 정렬했습니다.' : '내림차순 정렬입니다.') + '</p></div>';
+  var notes = '<p class="note">* 순위는 MLB 공식 기록 기준입니다. ' +
+    (order === 'asc' ? 'ERA·WHIP은 낮을수록 좋은 기록이라 오름차순(1위부터)으로 정렬했습니다.' : '내림차순(1위부터) 정렬입니다.') +
+    ' ' + (league === '103' ? 'AL' : league === '104' ? 'NL' : 'MLB 전체') + ' · ' +
+    (pool === 'all' ? '전체 선수' : poolLabel + ' 충족') + ' · ' + total + '명 중 상위 ' + splits.length + '명.</p>';
+  /* 조건을 되돌릴 수 있는 링크 (같은 시즌·부문·지표 유지) */
+  function poolHref(p){
+    return '#/leaders?season=' + season + '&group=' + group + '&cat=' + cat +
+      '&league=' + encodeURIComponent(league) + '&pool=' + p;
+  }
+  if (LEADER_NEEDS_ALL[cat]) {
+    notes += '<p class="note">* 세이브·홀드는 규정 이닝을 채운 불펜 투수가 거의 없어 “전체 선수” 기준으로 보여 줍니다.</p>';
+  } else if (pool === 'all' && LEADER_RATIO[cat]) {
+    notes += '<p class="note">* 전체 선수 기준이라 타석·이닝이 아주 적은 선수도 순위에 들어옵니다. ' +
+      '<a href="' + poolHref('qualified') + '" style="color:var(--acc);font-weight:700">“' + poolLabel + ' 충족”으로 보기</a></p>';
+  }
+
+  return head + controls +
+    '<div class="card" style="padding:10px 12px 8px">' +
+    '<div class="lthead"><span>정렬: <b>' + esc(catDef[3]) + ' ' + (order === 'asc' ? '▲' : '▼') + '</b></span>' +
+    '<span>← 좌우로 밀어 더 보기 →</span></div>' +
+    '<div class="ltw"><table class="ltbl" style="min-width:' + (group === 'hitting' ? 680 : 620) + 'px"><thead><tr>' +
+    '<th class="lrk">#</th><th class="lpl">선수</th>' + thead + '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
+    notes + '</div>';
 }
 
 /* =====================================================================
@@ -2342,6 +2345,16 @@ function handleAction(el){
     return;
   }
   if (act === 'retry') { route(); return; }
+  if (act === 'sort') {
+    /* 열 제목 클릭: 표의 가로 스크롤 위치를 기억해 두고 정렬 지표만 바꾼다 */
+    var box = document.querySelector('.ltw');
+    LEADER_SCROLL = { y: window.pageYOffset || 0, left: box ? box.scrollLeft : 0 };
+    var patch = { cat: el.getAttribute('data-cat') };
+    var needAll = el.getAttribute('data-pool');
+    if (needAll) patch.pool = needAll;
+    nav(patch);
+    return;
+  }
   if (act === 'shift-date') {
     var r = curHash();
     var d = r.params.date && /^\d{4}-\d{2}-\d{2}$/.test(r.params.date) ? r.params.date : TODAY();
