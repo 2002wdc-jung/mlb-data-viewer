@@ -158,6 +158,39 @@ table.ltbl td.lrk.rk1{color:#b45309}
 table.ltbl td.lpl a{color:#14509f;font-weight:600}
 table.ltbl td.lpl a:hover{text-decoration:underline}
 .pl-tm{display:inline-block;font-size:10px;font-weight:800;background:#e2e8f0;color:#334155;padding:1px 5px;border-radius:5px;margin-left:5px;vertical-align:1px}
+/* 리그 리더 9열: 모바일(<600px)에서는 표 자체를 화면 폭에 고정해 가로 스크롤 없이 9개 지표가 한 화면에 들어간다 */
+.card.lcard{padding:10px 12px 8px}
+.lcard .lnotes{display:block}
+.lth9{display:none}
+.pn-s{display:none}
+table.ltbl th.cl .cl-s{display:none}
+@media(max-width:599px){
+  .card.lcard{padding:8px 0 6px}
+  .lcard .lthead{padding:0 10px 8px;font-size:11px}
+  .lcard .lnotes{padding:0 10px}
+  .lth9{display:inline}
+  .ltw{overflow-x:visible;-webkit-overflow-scrolling:auto;border-left:0;border-right:0;border-radius:0}
+  table.ltbl{width:100%;table-layout:fixed}
+  table.ltbl th{padding:6px 1px;font-size:9px;letter-spacing:-.5px}
+  table.ltbl th.cl .cl-f{display:none}
+  table.ltbl th.cl .cl-s{display:inline}
+  table.ltbl th i{display:none}
+  table.ltbl th.sort{box-shadow:inset 0 -2px 0 var(--acc)}
+  table.ltbl th.lrk,table.ltbl td.lrk{width:16px;min-width:16px;max-width:16px;padding:5px 0;font-size:9px}
+  table.ltbl th.lpl,table.ltbl td.lpl{
+    width:68px;min-width:68px;max-width:68px;position:static;left:auto;box-shadow:none;border-right:0;
+    padding:5px 2px 5px 4px;
+  }
+  table.ltbl th:last-child,table.ltbl td:last-child{padding-right:2px}
+  table.ltbl td{padding:5px 1px;font-size:10px;letter-spacing:-.3px}
+  table.ltbl td.lpl a{
+    display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-size:10px;letter-spacing:-.3px;line-height:1.25;
+  }
+  .pn-f{display:none}
+  .pn-s{display:inline}
+  .pl-tm{display:block;margin:1px 0 0;padding:0 3px;font-size:8px;line-height:1.5;border-radius:3px;letter-spacing:0;width:fit-content;max-width:100%;vertical-align:baseline}
+}
 
 /* ---------- tables ---------- */
 .tw{overflow:auto;max-height:78vh;border:1px solid var(--line);border-radius:12px;background:#fff;-webkit-overflow-scrolling:touch;scrollbar-color:#cbd5e1 transparent}
@@ -617,16 +650,18 @@ var PIT_ORDER = ['gamesPlayed','gamesStarted','gamesFinished','completeGames','s
   'walksPer9Inn','hitsPer9Inn','homeRunsPer9','strikeoutWalkRatio','pitchesPerInning','inheritedRunners',
   'inheritedRunnersScored'];
 
-/* 리그 리더 가로 테이블 열: [지표 key, 열 제목, 정렬 방향, 긴 이름] */
+/* 리그 리더 테이블 열: [지표 key, 열 제목, 정렬 방향, 긴 이름, 모바일 짧은 제목]
+   모바일(<600px)에서는 #·선수 아래 9개 지표가 가로 스크롤 없이 한 화면에 들어간다. */
 var HIT_LEADER_COLS = [
-  ['avg','타율','desc','타율(AVG)'], ['homeRuns','홈런','desc','홈런(HR)'], ['ops','OPS','desc','OPS'],
-  ['rbi','타점','desc','타점(RBI)'], ['hits','안타','desc','안타(H)'], ['stolenBases','도루','desc','도루(SB)'],
-  ['obp','출루율','desc','출루율(OBP)'], ['slg','장타율','desc','장타율(SLG)'], ['runs','득점','desc','득점(R)']
+  ['avg','타율','desc','타율(AVG)','타율'], ['homeRuns','홈런','desc','홈런(HR)','홈런'], ['ops','OPS','desc','OPS','OPS'],
+  ['rbi','타점','desc','타점(RBI)','타점'], ['hits','안타','desc','안타(H)','안타'], ['stolenBases','도루','desc','도루(SB)','도루'],
+  ['obp','출루율','desc','출루율(OBP)','출루'], ['slg','장타율','desc','장타율(SLG)','장타'], ['runs','득점','desc','득점(R)','득점']
 ];
 var PIT_LEADER_COLS = [
-  ['wins','승','desc','승리(W)'], ['losses','패','desc','패(L)'], ['era','ERA','asc','평균자책점(ERA)'],
-  ['whip','WHIP','asc','WHIP'], ['strikeOuts','탈삼진','desc','탈삼진(SO)'], ['inningsPitched','이닝','desc','이닝(IP)'],
-  ['saves','세이브','desc','세이브(SV)'], ['holds','홀드','desc','홀드(HLD)']
+  ['wins','승','desc','승리(W)','승'], ['losses','패','desc','패(L)','패'], ['era','ERA','asc','평균자책점(ERA)','ERA'],
+  ['whip','WHIP','asc','WHIP','WHIP'], ['strikeOuts','탈삼진','desc','탈삼진(SO)','삼진'], ['inningsPitched','이닝','desc','이닝(IP)','이닝'],
+  ['saves','세이브','desc','세이브(SV)','세이브'], ['holds','홀드','desc','홀드(HLD)','홀드'],
+  ['homeRuns','피홈런','desc','피홈런(HR)','피홈']
 ];
 /* 부문별 기본 정렬 지표 */
 var LEADER_DEFAULT_CAT = { hitting: 'avg', pitching: 'wins' };
@@ -1572,6 +1607,17 @@ async function viewTeam(id, params){
 /* =====================================================================
    8. 리그 리더
    ===================================================================== */
+/* 선수 이름이 길어 68px 선수 칸에서 잘리므로 모바일용 짧은 표기를 만든다: 'Yordan Alvarez' → 'Y.Alvarez'
+   (이름 첫 글자 + 성, Jr./Sr./II/III 같은 접미사는 떼고, 짧은 표기가 더 길면 원래 이름) */
+var NAME_SUFFIX = { 'jr.': 1, 'jr': 1, 'sr.': 1, 'sr': 1, 'ii': 1, 'iii': 1, 'iv': 1 };
+function shortPlayerName(full){
+  var parts = String(full || '').trim().split(/\s+/);
+  if (parts.length < 2) return full;
+  var last = parts[parts.length - 1];
+  if (NAME_SUFFIX[last.toLowerCase()] && parts.length > 2) last = parts[parts.length - 2];
+  var short = parts[0].charAt(0).toUpperCase() + '.' + last;
+  return short.length < full.length ? short : full;
+}
 async function viewLeaders(params){
   var season = clampSeason(params.season || DEFAULT_SEASON);
   var group = params.group === 'pitching' ? 'pitching' : 'hitting';
@@ -1608,7 +1654,7 @@ async function viewLeaders(params){
   var poolLabel = group === 'hitting' ? '규정 타석' : '규정 이닝';
 
   var head = '<h1 class="page">리그 리더</h1>' +
-    '<p class="psub">' + season + ' 시즌 주요 지표 순위. 표 위 지표 제목(승·ERA·WHIP·타율·홈런 등)을 누르면 그 지표 1위부터 바로 정렬됩니다.</p>';
+    '<p class="psub">' + season + ' 시즌 주요 지표 순위. 지표 제목(타율·홈런·ERA·피홈런 등)을 누르면 그 지표 1위부터 바로 정렬됩니다.</p>';
 
   function segHref(grp){
     var c = LEADER_DEFAULT_CAT[grp];
@@ -1638,14 +1684,16 @@ async function viewLeaders(params){
       '시즌·리그 조건에 데이터가 없습니다. 시즌을 바꾸거나 “전체 선수”로 바꿔 보세요.', '');
   }
 
-  /* 열 제목: 클릭하면 그 지표 기준 1위부터 정렬 (data-act="sort") */
+  /* 열 제목: 클릭하면 그 지표 기준 1위부터 정렬 (data-act="sort")
+     모바일에서는 짧은 제목(.cl-s), 넓은 화면에서는 정식 제목(.cl-f)을 보여 준다 */
   var thead = '';
   cols.forEach(function(c){
     var on = c[0] === cat;
     thead += '<th data-act="sort" data-cat="' + c[0] + '"' + (LEADER_NEEDS_ALL[c[0]] ? ' data-pool="all"' : '') +
-      ' class="sortable' + (on ? ' sort' : '') + '"' +
+      ' class="cl sortable' + (on ? ' sort' : '') + '"' +
       (on ? ' aria-sort="' + (c[2] === 'asc' ? 'ascending' : 'descending') + '"' : '') +
-      ' title="' + esc(c[3]) + ' 기준으로 정렬">' + esc(c[1]) +
+      ' title="' + esc(c[3]) + ' 기준으로 정렬">' +
+      '<span class="cl-f">' + esc(c[1]) + '</span><span class="cl-s">' + esc(c[4] || c[1]) + '</span>' +
       (on ? '<i>' + (c[2] === 'asc' ? '▲' : '▼') + '</i>' : '') + '</th>';
   });
 
@@ -1654,7 +1702,9 @@ async function viewLeaders(params){
     var tId = s.team && s.team.id;
     var ab = tId ? abbrOf(teamMap, tId) : '';
     var row = '<tr><td class="lrk' + (rank === 1 ? ' rk1' : '') + '">' + rank + '</td>' +
-      '<td class="lpl"><a href="#/player/' + s.player.id + '?season=' + season + '">' + esc(s.player.fullName) + '</a>' +
+      '<td class="lpl"><a href="#/player/' + s.player.id + '?season=' + season + '" title="' + esc(s.player.fullName) + '">' +
+      '<span class="pn-f">' + esc(s.player.fullName) + '</span>' +
+      '<span class="pn-s">' + esc(shortPlayerName(s.player.fullName)) + '</span></a>' +
       (ab ? '<span class="pl-tm">' + esc(ab) + '</span>' : '') + '</td>';
     cols.forEach(function(c){
       row += '<td class="num' + (c[0] === cat ? ' sort' : '') + '">' + esc(S(s.stat[c[0]])) + '</td>';
@@ -1673,18 +1723,21 @@ async function viewLeaders(params){
   }
   if (LEADER_NEEDS_ALL[cat]) {
     notes += '<p class="note">* 세이브·홀드는 규정 이닝을 채운 불펜 투수가 거의 없어 “전체 선수” 기준으로 보여 줍니다.</p>';
+  } else if (group === 'pitching' && cat === 'homeRuns') {
+    notes += '<p class="note">* 피홈런은 투수가 허용한 홈런 수입니다(적을수록 좋음).</p>';
   } else if (pool === 'all' && LEADER_RATIO[cat]) {
     notes += '<p class="note">* 전체 선수 기준이라 타석·이닝이 아주 적은 선수도 순위에 들어옵니다. ' +
       '<a href="' + poolHref('qualified') + '" style="color:var(--acc);font-weight:700">“' + poolLabel + ' 충족”으로 보기</a></p>';
   }
 
   return head + controls +
-    '<div class="card" style="padding:10px 12px 8px">' +
+    '<div class="card lcard">' +
     '<div class="lthead"><span>정렬: <b>' + esc(catDef[3]) + ' ' + (order === 'asc' ? '▲' : '▼') + '</b></span>' +
-    '<span>← 좌우로 밀어 더 보기 →</span></div>' +
-    '<div class="ltw"><table class="ltbl" style="min-width:' + (group === 'hitting' ? 680 : 620) + 'px"><thead><tr>' +
+    '<span class="lth9">가로 스크롤 없이 9개 지표</span></div>' +
+    '<div class="ltw"><table class="ltbl lt9 ' + (group === 'hitting' ? 'g-hit' : 'g-pit') + '"><thead><tr>' +
     '<th class="lrk">#</th><th class="lpl">선수</th>' + thead + '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
-    notes + '</div>';
+    '<div class="lnotes">' + notes + '</div>' +
+    '</div>';
 }
 
 /* =====================================================================
