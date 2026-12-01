@@ -1,7 +1,7 @@
 /* MLB 데이터 뷰어 — 최소 서비스 워커
    설치 조건(서비스 워커 + fetch 처리)을 충족하고, 네트워크가 없을 때 앱 껍데기를 보여 준다.
    MLB API 등 다른 출처 요청은 건드리지 않고 그대로 통과시킨다. */
-const CACHE = 'mlb-viewer-v2-light';
+const CACHE = 'mlb-viewer-v3-leaders';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {

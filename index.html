@@ -130,6 +130,23 @@ label.lab{font-size:11.5px;color:var(--dim2);display:block;margin-bottom:4px}
 .seg{display:inline-flex;background:var(--card2);border:1px solid var(--line2);border-radius:11px;padding:3px;gap:2px;flex-wrap:wrap}
 .seg a{padding:6px 11px;border-radius:8px;font-size:12.5px;color:var(--dim);white-space:nowrap}
 .seg a.on{background:linear-gradient(180deg,#2b7ede,#1b62c2);color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.18) inset}
+/* 리그 리더: 가로 지표 칩 바 (타격 1줄 · 투구 1줄) */
+.cat-line{display:flex;align-items:center;gap:8px;min-width:0}
+.cat-line+.cat-line{margin-top:2px}
+.cat-lab{flex:0 0 auto;width:22px;font-size:10.5px;font-weight:800;color:var(--dim2);letter-spacing:-.2px}
+.cat-lab.on{color:var(--acc)}
+.cat-strip{display:flex;gap:7px;overflow-x:auto;padding:3px 1px 5px;scrollbar-width:none;-webkit-overflow-scrolling:touch;min-width:0;flex:1 1 auto}
+.cat-strip::-webkit-scrollbar{display:none}
+.cat-pill{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:999px;
+  border:1px solid var(--line2);background:#fff;color:#334155;font-size:12.5px;font-weight:700;
+  white-space:nowrap;line-height:1.1;cursor:pointer;
+}
+.cat-pill:hover{border-color:#94a3b8}
+.cat-pill:active{transform:scale(.98)}
+.cat-pill small{font-size:10px;font-weight:600;opacity:.62}
+.cat-pill.on{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 2px 6px rgba(18,104,211,.25)}
+.cat-pill.on small{opacity:.85}
 
 /* ---------- tables ---------- */
 .tw{overflow:auto;max-height:78vh;border:1px solid var(--line);border-radius:12px;background:#fff;-webkit-overflow-scrolling:touch;scrollbar-color:#cbd5e1 transparent}
@@ -605,7 +622,7 @@ var PIT_CATS = [
   ['inningsPitched','이닝','IP','desc'], ['gamesPlayed','등판','G','desc'], ['gamesStarted','선발','GS','desc'],
   ['completeGames','완투','CG','desc'], ['shutouts','완봉','SHO','desc'], ['blownSaves','블론세이브','BS','desc'],
   ['baseOnBalls','볼넷','BB','desc'], ['homeRuns','피홈런','HR','desc'], ['strikeoutsPer9Inn','K/9','K/9','desc'],
-  ['walksPer9Inn','BB/9','BB/9','asc'], ['hitsPer9Inn','H/9','H/9','asc'],
+  ['walksPer9Inn','BB/9','BB/9','asc'], ['hitsPer9Inn','H/9','H/9','asc'], ['avg','피안타율','AVG','asc'],
   ['strikeoutWalkRatio','K/BB','K/BB','desc']
 ];
 var HIT_LEADER_COLS = [['gamesPlayed','G'],['atBats','AB'],['runs','R'],['hits','H'],['doubles','2B'],['triples','3B'],
@@ -788,6 +805,24 @@ function setActiveTab(root){
     } catch (e) {}
   }
 }
+/* 렌더 후 처리: 리그 리더에서 선택된 지표 칩이 가로 스크롤 안에 보이도록 중앙 정렬 */
+function afterRender(root){
+  if (root !== 'leaders') return;
+  var pill = document.querySelector('.cat-strip .cat-pill.on');
+  if (!pill) return;
+  var y = window.pageYOffset || 0;
+  try {
+    pill.scrollIntoView({inline: 'center', block: 'nearest'});
+  } catch (e) {
+    var strip = pill.parentNode;
+    if (strip && strip.scrollWidth > strip.clientWidth) {
+      var want = pill.offsetLeft - (strip.clientWidth - pill.offsetWidth) / 2;
+      strip.scrollLeft = want > 0 ? want : 0;
+    }
+  }
+  /* 가로 정렬만 필요하므로 세로 스크롤이 움직였으면 되돌린다 */
+  if (Math.abs((window.pageYOffset || 0) - y) > 1) { try { window.scrollTo(0, y); } catch (e2) {} }
+}
 async function route(){
   var r = parseHash();
   var root = r.parts[0] || 'score';
@@ -817,6 +852,7 @@ async function route(){
       view.innerHTML = html;
       var sn = document.getElementById('srcnote');
       if (sn) sn.textContent = 'statsapi.mlb.com · ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+      afterRender(root);
     }
   } catch (e) {
     if (token === renderToken) view.innerHTML = errorCard(e);
@@ -1564,19 +1600,28 @@ async function viewLeaders(params){
   var teamMap = await safe(getTeams(season), null);
 
   var head = '<h1 class="page">리그 리더</h1>' +
-    '<p class="psub">' + season + ' 시즌 정규시즌 주요 지표 순위. 지표·리그·규정 여부를 바꿔 전체 순위표를 볼 수 있습니다.</p>';
+    '<p class="psub">' + season + ' 시즌 정규시즌 주요 지표 순위. 아래 지표 칩을 좌우로 넘기며 터치하면 타격·투구 기록을 바로 바꿔 볼 수 있습니다.</p>';
 
-  var catOptions = cats.map(function(c){
-    return '<option value="' + c[0] + '"' + (c[0] === cat ? ' selected' : '') + '>' + c[1] + ' (' + c[2] + ')</option>';
-  }).join('');
+  /* 지표 칩 → 같은 시즌·리그·대상 조건을 유지한 링크 */
+  function catHref(grp, cid){
+    return '#/leaders?season=' + season + '&group=' + grp + '&cat=' + cid +
+      '&league=' + encodeURIComponent(league) + '&pool=' + pool;
+  }
+  function catStrip(grp, list){
+    var pills = list.map(function(c){
+      var on = group === grp && c[0] === cat;
+      return '<a class="cat-pill' + (on ? ' on' : '') + '" href="' + catHref(grp, c[0]) + '"' +
+        (on ? ' aria-current="page"' : '') + '><span>' + esc(c[1]) + '</span>' +
+        (c[2] && c[2] !== c[1] ? '<small>' + esc(c[2]) + '</small>' : '') + '</a>';
+    }).join('');
+    return '<div class="cat-line"><span class="cat-lab' + (group === grp ? ' on' : '') + '">' +
+      (grp === 'hitting' ? '타격' : '투구') + '</span>' +
+      '<div class="cat-strip" data-strip="' + grp + '">' + pills + '</div></div>';
+  }
 
-  var controls = '<div class="card tight"><div class="row">' +
+  var controls = '<div class="card tight"><div class="row" style="margin-bottom:6px">' +
     '<div class="field"><label class="lab">시즌</label><select class="sel" data-change="season">' +
     SEASONS.map(function(s){ return '<option value="' + s + '"' + (s === season ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div>' +
-    '<div class="field"><label class="lab">부문</label><div class="seg">' +
-    '<a href="#/leaders?season=' + season + '&group=hitting&cat=avg&league=' + encodeURIComponent(league) + '&pool=' + pool + '" class="' + (group === 'hitting' ? 'on' : '') + '">타격</a>' +
-    '<a href="#/leaders?season=' + season + '&group=pitching&cat=era&league=' + encodeURIComponent(league) + '&pool=' + pool + '" class="' + (group === 'pitching' ? 'on' : '') + '">투구</a></div></div>' +
-    '<div class="field"><label class="lab">지표</label><select class="sel" data-change="cat">' + catOptions + '</select></div>' +
     '<div class="field"><label class="lab">리그</label><select class="sel" data-change="league">' +
     '<option value=""' + (league === '' ? ' selected' : '') + '>MLB 전체</option>' +
     '<option value="103"' + (league === '103' ? ' selected' : '') + '>아메리칸 리그 (AL)</option>' +
@@ -1584,7 +1629,9 @@ async function viewLeaders(params){
     '<div class="field"><label class="lab">대상</label><select class="sel" data-change="pool">' +
     '<option value="qualified"' + (pool === 'qualified' ? ' selected' : '') + '>' + (group === 'hitting' ? '규정 타석' : '규정 이닝') + ' 충족</option>' +
     '<option value="all"' + (pool === 'all' ? ' selected' : '') + '>전체 선수</option></select></div>' +
-    '</div></div>';
+    '</div>' +
+    catStrip('hitting', HIT_CATS) + catStrip('pitching', PIT_CATS) +
+    '</div>';
 
   if (!splits.length) {
     return head + controls + emptyBox('📉', '해당 조건의 기록이 없습니다',
@@ -1607,7 +1654,7 @@ async function viewLeaders(params){
 
   var cols = group === 'hitting' ? HIT_LEADER_COLS : PIT_LEADER_COLS;
   var thead = '<tr><th class="c">순위</th><th class="l">선수</th><th class="l hide-sm">소속팀</th>' +
-    '<th>' + esc(catDef[1]) + '<span class="ab">' + esc(catDef[2]) + '</span></th>';
+    '<th>' + esc(catDef[1]) + (catDef[2] !== catDef[1] ? '<span class="ab">' + esc(catDef[2]) + '</span>' : '') + '</th>';
   cols.forEach(function(c){
     if (c[0] === cat) return;
     thead += '<th class="hide-sm">' + esc(c[1]) + '</th>';
@@ -1629,7 +1676,8 @@ async function viewLeaders(params){
   }).join('');
 
   return head + controls + podium +
-    '<div class="card"><h2>' + esc(catDef[1]) + ' <span class="hint">' + esc(catDef[2]) + ' · ' +
+    '<div class="card"><h2>' + esc(catDef[1]) + ' <span class="hint">' +
+    (catDef[2] !== catDef[1] ? esc(catDef[2]) + ' · ' : '') +
     (league === '103' ? 'AL' : league === '104' ? 'NL' : 'MLB 전체') + ' · ' +
     (pool === 'qualified' ? (group === 'hitting' ? '규정 타석' : '규정 이닝') + ' 충족' : '전체') + ' · ' + total + '명 중 상위 ' + splits.length + '명</span></h2>' +
     '<div class="tw"><table class="tbl"><thead>' + thead + '</thead><tbody>' + rows + '</tbody></table></div>' +
