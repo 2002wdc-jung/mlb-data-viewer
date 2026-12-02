@@ -350,6 +350,21 @@ img,svg{max-width:100%}
 .asl-meta{font-size:11.5px;color:var(--dim2);margin-top:3px}
 .asl-stat{font-size:12.5px;color:#334155;margin-top:2px}
 
+/* ---------- 선수 연도별 기록 (모바일 카드) ---------- */
+.ylist{display:none}
+.ycap{font-size:11px;color:var(--dim2);padding:2px 0 6px}
+.yitem{padding:11px 2px;border-bottom:1px dashed #e8eef6}
+.yitem:last-child{border-bottom:0}
+.yhead{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:8px}
+.yyear{font-size:15px;font-weight:800;color:#0f172a;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+.yteam{font-size:10px;font-weight:800;background:#e2e8f0;color:#334155;padding:1px 5px;border-radius:5px;letter-spacing:.2px}
+.yage{font-size:11.5px;color:var(--dim2)}
+.ygrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.ycell{background:#f7fafd;border:1px solid #e6eef8;border-radius:8px;padding:5px 4px;text-align:center;min-width:0}
+.ycell i{display:block;font-style:normal;font-size:9.5px;color:var(--dim2);letter-spacing:.3px;margin-bottom:1px}
+.ycell b{display:block;font-size:13px;font-weight:800;color:#0f172a;font-variant-numeric:tabular-nums;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ycell.hl b{color:var(--acc2)}
+
 /* 앱 모드(홈 화면 추가) 안전영역 */
 @media(display-mode:standalone){
   header.top{padding-top:calc(10px + env(safe-area-inset-top,0px))}
@@ -375,6 +390,13 @@ img,svg{max-width:100%}
   .aw-sum-desktop{display:none}
   .awt-mobile{display:block}
   .awt-desktop{display:none}
+  /* 연도별 기록: 표 대신 시즌 카드 */
+  .ytbl{display:none}
+  .ylist{display:block}
+  .yitem{padding:10px 0}
+  .ygrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+  .ycell{padding:4px 3px;border-radius:7px}
+  .ycell b{font-size:12.5px}
 }
 @media(max-width:420px){
   body{font-size:13.5px}
@@ -594,6 +616,19 @@ async function getTeams(season){
 function abbrOf(teamMap, id){
   var t = teamMap && teamMap.map ? teamMap.map[id] : null;
   return t && t.abbreviation ? t.abbreviation : '';
+}
+/* 연도별 기록처럼 여러 시즌이 섞인 표에서 쓰는 팀 약칭 (시즌별 팀 조회 없이 ID로 바로) */
+var TEAM_ABBR_BY_ID = {
+  108:'LAA',109:'AZ',110:'BAL',111:'BOS',112:'CHC',113:'CIN',114:'CLE',115:'COL',116:'DET',117:'HOU',
+  118:'KC',119:'LAD',120:'WSH',121:'NYM',133:'ATH',134:'PIT',135:'SD',136:'SEA',137:'SF',138:'STL',
+  139:'TB',140:'TEX',141:'TOR',142:'MIN',143:'PHI',144:'ATL',145:'CWS',146:'MIA',147:'NYY',158:'MIL'
+};
+function shortTeamName(t){
+  if (!t) return '';
+  if (t.id && TEAM_ABBR_BY_ID[t.id]) return TEAM_ABBR_BY_ID[t.id];
+  var w = String(t.name || '').replace(/[^A-Za-z .]/g, ' ').split(/\s+/).filter(Boolean);
+  if (!w.length) return '';
+  return w[w.length - 1].slice(0, 3).toUpperCase();
 }
 function nameOfTeam(teamMap, id, fallback){
   var t = teamMap && teamMap.map ? teamMap.map[id] : null;
@@ -1894,21 +1929,38 @@ async function viewPlayer(id, params){
       var cols = group === 'hitting'
         ? [['gamesPlayed','G'],['atBats','AB'],['runs','R'],['hits','H'],['homeRuns','HR'],['rbi','RBI'],['stolenBases','SB'],['baseOnBalls','BB'],['strikeOuts','SO'],['avg','AVG'],['obp','OBP'],['slg','SLG'],['ops','OPS']]
         : [['gamesPlayed','G'],['gamesStarted','GS'],['wins','W'],['losses','L'],['saves','SV'],['holds','HLD'],['inningsPitched','IP'],['hits','H'],['runs','R'],['earnedRuns','ER'],['baseOnBalls','BB'],['strikeOuts','SO'],['era','ERA'],['whip','WHIP']];
-      var th = '<tr><th class="l">시즌</th><th class="l hide-sm">소속팀</th><th>나이</th>';
-      cols.forEach(function(c){ th += '<th class="hide-sm">' + esc(c[1]) + '</th>'; });
+      /* 데스크톱: 전체 지표 표 / 모바일(≤700px): 시즌마다 지표 카드로 (표의 지표 열이 hide-sm으로 모두 숨겨지던 문제 해결) */
+      var th = '<tr><th class="l">시즌</th><th class="l">소속팀</th><th>나이</th>';
+      cols.forEach(function(c){ th += '<th>' + esc(c[1]) + '</th>'; });
       th += '</tr>';
       var tr = sp.map(function(s){
         var st2 = s.stat || {};
         var team = s.team ? s.team.name : '';
-        var cell = '<tr><td class="l"><b>' + esc(s.season) + '</b></td><td class="l hide-sm">' + esc(team) + '</td><td>' + esc(S(st2.age)) + '</td>';
+        var cell = '<tr><td class="l"><b>' + esc(s.season) + '</b></td><td class="l">' + esc(team) + '</td><td>' + esc(S(st2.age)) + '</td>';
         cols.forEach(function(c){
           var v = st2[c[0]];
-          cell += '<td class="hide-sm' + (c[0] === 'era' || c[0] === 'avg' ? ' hl' : '') + '">' + esc(S(v)) + '</td>';
+          cell += '<td' + (c[0] === 'era' || c[0] === 'avg' ? ' class="hl"' : '') + '>' + esc(S(v)) + '</td>';
         });
         return cell + '</tr>';
       }).join('');
+      var yMob = sp.slice().reverse().map(function(s){
+        var st2 = s.stat || {};
+        var ab = shortTeamName(s.team);
+        var full = s.team ? s.team.name : '';
+        var cells = '';
+        cols.forEach(function(c){
+          var v = S(st2[c[0]]);
+          if (v === '—' || v === '') return;
+          cells += '<div class="ycell' + (c[0] === 'era' || c[0] === 'avg' ? ' hl' : '') + '"><i>' + esc(c[1]) + '</i><b>' + esc(v) + '</b></div>';
+        });
+        return '<div class="yitem"><div class="yhead"><span class="yyear">' + esc(s.season) + '</span>' +
+          (ab ? '<span class="yteam" title="' + esc(full) + '">' + esc(ab) + '</span>' : '') +
+          (st2.age !== undefined ? '<span class="yage">만 ' + esc(S(st2.age)) + '세</span>' : '') +
+          '</div><div class="ygrid">' + cells + '</div></div>';
+      }).join('');
       body = '<div class="card"><h2>연도별 기록 <span class="hint">' + sp.length + '시즌 · ' + (group === 'hitting' ? '타격' : '투구') + '</span></h2>' +
-        '<div class="tw"><table class="tbl"><thead>' + th + '</thead><tbody>' + tr + '</tbody></table></div></div>';
+        '<div class="tw ytbl"><table class="tbl"><thead>' + th + '</thead><tbody>' + tr + '</tbody></table></div>' +
+        '<div class="ylist"><div class="ycap">최근 시즌부터</div>' + yMob + '</div></div>';
     }
   } else if (tab === 'career') {
     var cy = await safe(api('/people/' + id + '/stats', { stats: 'career', group: group }), null);
